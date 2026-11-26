@@ -59,11 +59,13 @@ import {
   AprilingBandHelmet,
   AsdonMartin,
   CombatLoversLocket,
+  examine,
   get,
   getTodaysHolidayWanderers,
   have,
   Macro,
   PocketProfessor,
+  realmAvailable,
   set,
   Snapper,
   uneffect,
@@ -536,9 +538,8 @@ export function crimbo(): Task[] {
   ];
 }
 
-
 export function sealClubberFishySetup(): Task[] {
-  if (myClass() !== $class`Seal Clubber`) return [];
+  if (myClass() !== $class`Seal Clubber` || !args.sea) return [];
   else
     return [
       {
@@ -617,6 +618,60 @@ export function pompeii(): Task[] {
   ];
 }
 
+function yachtSetupDone(): boolean {
+  if (get("_garbo_yachtSetupDone", false)) {
+    return true;
+  }
+
+  // eslint-disable-next-line libram/verify-constants
+  const description = examine($item`legendary acorndion`)
+    .replace(/<[^>]*>/g, "")
+    .replace(/&#37;/g, "%")
+    .replace(/\s+/g, " ");
+
+  const requiredEffects = ["Occasionally find sea fruit after fights", "Underwater pressure -30%"];
+
+  const effectsActive =
+    description.includes("The Coral Corral") &&
+    requiredEffects.every((effect) => description.includes(effect));
+
+  const allAcornsGenerated = /12 of 12 acorns generated today/.test(description);
+
+  if (effectsActive || allAcornsGenerated) {
+    set("_garbo_yachtSetupDone", true);
+  }
+
+  return effectsActive || allAcornsGenerated;
+}
+
+export function yachtSetup(): Task[] {
+  return [
+    {
+      name: "Acorndion Setup",
+      prepare: () => AsdonMartin.drive($effect`Driving Waterproofly`),
+      ready: () => myClass() === $class`Pastamancer` && realmAvailable("sleaze"),
+      completed: () => yachtSetupDone(),
+      do: $location`The Coral Corral`,
+      outfit: {
+        // eslint-disable-next-line libram/verify-constants
+        weapon: $item`legendary acorndion`,
+        pants: $item`Greatest American Pants`,
+        acc1: get("_kneecappingOrdered") ? $item`spring shoes` : undefined,
+      },
+      combat: new CombatStrategy().macro(
+        Macro
+          .trySkill($skill`Cadenza`)
+          .trySkill($skill`Cone of Zydeco`)
+          .if_(
+            $monster`sea cow`,
+            Macro.runaway(),
+            Macro.trySkill($skill`Concerto de los Muertos`).runaway(),
+          ),
+      ),
+    },
+  ];
+}
+
 export function seaPearls(): Task[] {
   return SEA_PEARL_ZONES.map((zone) => ({
     name: zone.name,
@@ -628,7 +683,7 @@ export function seaPearls(): Task[] {
     prepare: () => seaPearlPrepare(),
     do: () => zone.location,
     outfit: () => getSeaPearlOutfit(zone.modifier),
-    combat: new CombatStrategy().macro(buildSeaPearlMacro()),
+    combat: new CombatStrategy().macro(() => buildSeaPearlMacro()),
     clear: "all",
     tracking: "Sea Pearl",
     limit: { turns: 10 },

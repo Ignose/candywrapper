@@ -61,6 +61,7 @@ import {
   preRunQuests,
   sealClubberFishySetup,
   seaPearls,
+  yachtSetup,
 } from "./repeatableTasks";
 import { maxBase, pvpCloset, stooperDrunk, totallyDrunk } from "./utils";
 
@@ -184,6 +185,7 @@ export function AftercoreQuest(): Quest {
       ...seaPearls(),
       ...fixScreech(),
       ...pompeii(),
+      ...yachtSetup(),
       //...noBarf(),
       //...garboWeen(),
       ...crimbo(),

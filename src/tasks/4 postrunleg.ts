@@ -38,6 +38,7 @@ import {
   BarrelShrine,
   get,
   have,
+  set,
   uneffect,
 } from "libram";
 
@@ -51,6 +52,7 @@ import {
   pompeii,
   postRunQuests,
   sealClubberFishySetup,
+  yachtSetup,
 } from "./repeatableTasks";
 import { doneAdventuring, pvpCloset, stooperDrunk, totallyDrunk } from "./utils";
 
@@ -80,7 +82,8 @@ export function PostRunQuests(): Quest {
         completed: () =>
           !get("_citizenZone") ||
           get("_citizenZone") === $location`The Dire Warren` ||
-          get("_citizenZone") === $location`Barf Mountain`,
+          get("_citizenZone") === $location`Barf Mountain` ||
+          get("_citizenZone") === $location`The Fun-Guy Mansion`,
         do: (): void => {
           uneffect($effect`Citizen of a Zone`);
           cliExecute(`set _citizenZone = ""`);
@@ -167,7 +170,7 @@ export function PostRunQuests(): Quest {
       },
       {
         name: "Emergency Drink",
-        ready: () => myAdventures() < 25,
+        ready: () => myAdventures() < 25 && !args.cs,
         completed: () => get("_mimeArmyShotglassUsed") || !have($item`mime army shotglass`),
         prepare: () => {
           if (have($item`astral six-pack`)) use($item`astral six-pack`);
@@ -181,7 +184,7 @@ export function PostRunQuests(): Quest {
       },
       {
         name: "Emergency Drink Part 2",
-        ready: () => myAdventures() === 0 && myInebriety() < 11,
+        ready: () => myAdventures() === 0 && myInebriety() < 11 && !args.cs,
         completed: () =>
           myAdventures() > 0 ||
           myInebriety() >= 11 ||
@@ -213,6 +216,12 @@ export function PostRunQuests(): Quest {
         tracking: "Steel Organ",
       },
       {
+        name: "Fix Mimic Egg",
+        ready: () => args.sea,
+        completed: () => get("_mimicEggsObtained") !== 0,
+        do: () => set("_mimicEggsObtained", itemAmount($item`mimic egg`)),
+      },
+      {
         name: "Emergency Drink Part 3",
         ready: () => myAdventures() < 40 && myInebriety() < 11,
         completed: () =>
@@ -235,6 +244,7 @@ export function PostRunQuests(): Quest {
       ...pompeii(),
       ...sealClubberFishySetup(),
       ...fixScreech(),
+      ...yachtSetup(),
       //...noBarf(),
       //...garboWeen(),
       ...crimbo(),
