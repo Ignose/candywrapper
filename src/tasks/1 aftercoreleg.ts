@@ -3,7 +3,6 @@ import {
   buy,
   cliExecute,
   daycount,
-  getWorkshed,
   haveEquipped,
   hippyStoneBroken,
   inebrietyLimit,
@@ -55,14 +54,13 @@ import { Quest } from "../structure";
 import {
   chrono,
   crimbo,
-  cupOf13sDrink,
   fixScreech,
+  pompeii,
   postRunQuests,
-  pregamePasta,
   preRunQuests,
   sealClubberFishySetup,
   seaPearls,
-  sWordSetup,
+  yachtSetup,
 } from "./repeatableTasks";
 import { maxBase, pvpCloset, stooperDrunk, totallyDrunk } from "./utils";
 
@@ -163,18 +161,6 @@ export function AftercoreQuest(): Quest {
       myDaycount() === 1,
     tasks: [
       {
-        name: "Takerspace",
-        ready: () =>
-          getWorkshed() === $item`TakerSpace letter of Marque` && !get("_workshedItemUsed"),
-        completed: () => getWorkshed() === $item`model train set`,
-        do: () => {
-          visitUrl("campground.php?action=workshed");
-          takerSpaceOptimizer();
-          use($item`model train set`);
-        },
-        tracking: "Workshed",
-      },
-      {
         name: "PvP Closet Safety 1",
         ready: () => args.pvp && get("autoSatisfyWithCloset") && !args.safepvp,
         completed: () => toBoolean(get("_safetyCloset1")),
@@ -182,12 +168,11 @@ export function AftercoreQuest(): Quest {
       },
       ...preRunQuests(),
       ...postRunQuests(),
-      ...pregamePasta(),
-      ...cupOf13sDrink(),
       ...sealClubberFishySetup(),
-      ...sWordSetup(),
       ...seaPearls(),
       ...fixScreech(),
+      ...pompeii(),
+      ...yachtSetup(),
       //...noBarf(),
       //...garboWeen(),
       ...crimbo(),

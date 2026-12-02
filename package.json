@@ -14,6 +14,7 @@
   "dependencies": {
     "babel-loader": "^9.1.3",
     "build": "^0.1.4",
+    "garbo-lib": "^1.0.3",
     "grimoire-kolmafia": "^0.3.25",
     "kolmafia": "^5.29297.0",
     "libram": "^0.11.24",
