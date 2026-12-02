@@ -19,6 +19,8 @@ import {
 } from "kolmafia";
 import { $item, $items, get, getFoldGroup, getSaleValue, Session, set, sumNumbers } from "libram";
 
+import { makeKnuckleboneValue } from "../knucklebones";
+
 function currency(...items: Item[]): () => number {
   const unitCost: [Item, number][] = items.map((i) => {
     const coinmaster = Coinmaster.all().find((c) => sellPrice(c, i) > 0);
@@ -144,6 +146,7 @@ const specialValueLookup = new Map<Item, () => number>([
   [$item`fake hand`, () => 50000],
   [$item`envelope full of Meat`, () => 50_000],
   [$item`potted tea tree`, () => 0],
+  [$item`knucklebone`, makeKnuckleboneValue(garboValue)],
 ]);
 
 function getHistoricalSaleValue(item: Item) {

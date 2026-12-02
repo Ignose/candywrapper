@@ -3,7 +3,6 @@ import {
   buy,
   cliExecute,
   daycount,
-  getWorkshed,
   haveEquipped,
   hippyStoneBroken,
   inebrietyLimit,
@@ -161,18 +160,6 @@ export function AftercoreQuest(): Quest {
         have($item`Calzone of Legend`)) ||
       myDaycount() === 1,
     tasks: [
-      {
-        name: "Takerspace",
-        ready: () =>
-          getWorkshed() === $item`TakerSpace letter of Marque` && !get("_workshedItemUsed"),
-        completed: () => getWorkshed() === $item`model train set`,
-        do: () => {
-          visitUrl("campground.php?action=workshed");
-          takerSpaceOptimizer();
-          use($item`model train set`);
-        },
-        tracking: "Workshed",
-      },
       {
         name: "PvP Closet Safety 1",
         ready: () => args.pvp && get("autoSatisfyWithCloset") && !args.safepvp,
